@@ -1,0 +1,29 @@
+# Secrets: never commit
+.env
+.env.*
+*.key
+*.pfx
+secrets/
+
+# Captures: may contain other people's traffic (see CLAUDE.md data-handling rule)
+*.pcap
+*.pcapng
+*.cap
+captures/
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Local tool and editor state
+.claude/settings.local.json
+.vscode/
+.idea/
+
+# Office lock files and OS junk
+~$*
+.DS_Store
+Thumbs.db
