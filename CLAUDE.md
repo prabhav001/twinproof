@@ -21,6 +21,13 @@ This is a prototype built by a team of three (WILP PTC Lab, BITS Pilani). Read t
 
 Ask which member the user is working as if it is not obvious from the task.
 
+## Team workflow
+
+- All three members share one Claude account, so **every chat must start by saying which member you are (1, 2 or 3)**. If the first message does not say, ask before doing anything.
+- Chats are disposable and are not shared between members. Anything that matters goes into the team doc's "Progress & shared info" tab or this repo. Each member logs dated lines under their own name (e.g. `2026-11-20, Member 2: ...`).
+- Work moves between cloud and laptop through git, on branch `main-mu3x13`. Pull before starting and only commit or push when the user asks.
+- Secrets stay in a `.env` file that is never committed.
+
 ## Hardware and network facts
 
 - **Board:** hostname `twinproof`, Debian 13 (trixie), kernel `7.0.0-g122c2c22d838` (Arduino branch `qcom-v7.0.0-unoq`). SSH: `ssh arduino@twinproof.local`. WSL cannot resolve `.local`, so use the board's IP from WSL. `iw` lives in `/usr/sbin`, so use `sudo iw`.
