@@ -10,6 +10,8 @@ secrets/
 *.pcapng
 *.cap
 captures/
+# Exception: the reviewed beacon-only sample captures for the team (private repo)
+!samples/*.pcap
 
 # Python
 .venv/
