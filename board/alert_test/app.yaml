@@ -1,0 +1,9 @@
+# TwinProof alert relay (App Lab app). Format copied from an App Lab-generated app.yaml.
+name: TwinProof Alert
+description: Receives the engine's alert state on UDP 5006 and shows it on the LED matrix and small LED.
+icon: 🚨
+
+# No ports: App Lab can only publish TCP. UDP 5006 comes in through board/forwarder.
+ports: []
+
+bricks: []

@@ -1,0 +1,13 @@
+[Unit]
+Description=TwinProof UDP 5006 forwarder to the App Lab alert relay
+After=docker.service network-online.target
+Wants=docker.service network-online.target
+
+[Service]
+User=arduino
+ExecStart=/usr/bin/python3 /usr/local/bin/twinproof-udp-forward.py
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target
