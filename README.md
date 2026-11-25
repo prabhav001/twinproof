@@ -53,7 +53,7 @@ flowchart LR
     end
 
     subgraph ALERT["🚨 Alert"]
-        M["LED matrix + buzzer"]
+        M["LED matrix"]
         S["Spoken alert"]
         D["Wall dashboard"]
     end
@@ -92,7 +92,7 @@ flowchart LR
 | **2 × ESP32-S3** | Extra on-channel sensors, so signal strength is seen from different spots |
 | **Raspberry Pis** | A FreeRADIUS server and the authorized evil-twin test rigs |
 | **Lab Wi-Fi routers** | The "real" Enterprise and Personal networks we protect |
-| LED matrix, buzzer, speaker, display | Physical alerts and the wall view |
+| LED matrix, speaker, display | Physical alerts and the wall view |
 
 ### 🧪 Test scenarios (Raspberry Pi twins)
 

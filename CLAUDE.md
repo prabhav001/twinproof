@@ -1,6 +1,6 @@
 # TwinProof: project context for Claude
 
-TwinProof is an edge Wi-Fi "evil twin" guard for the IIITB COMET Foundation x Qualcomm Hackathon 2026 (PS 02, Wi-Fi Security). It runs on an Arduino UNO Q and follows four stages: **Learn** (baseline the real APs), **Watch** (flag suspects in under 10 s), **Verify** (a safe canary client tests the suspect), **Explain** (verdict with plain-English evidence, plus LED, buzzer, voice and a wall dashboard).
+TwinProof is an edge Wi-Fi "evil twin" guard for the IIITB COMET Foundation x Qualcomm Hackathon 2026 (PS 02, Wi-Fi Security). It runs on an Arduino UNO Q and follows four stages: **Learn** (baseline the real APs), **Watch** (flag suspects in under 10 s), **Verify** (a safe canary client tests the suspect), **Explain** (verdict with plain-English evidence, plus LED matrix, voice and a wall dashboard).
 
 This is a prototype built by a team of three (WILP PTC Lab, BITS Pilani). Read this file first in every new chat, then read the team doc for the current status.
 
