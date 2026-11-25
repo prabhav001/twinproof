@@ -12,6 +12,7 @@ secrets/
 captures/
 # Exception: the reviewed beacon-only sample captures for the team (private repo)
 !samples/*.pcap
+!samples/*/*.pcap
 
 # Python
 .venv/
@@ -29,3 +30,6 @@ __pycache__/
 ~$*
 .DS_Store
 Thumbs.db
+
+# Local build output (arduino-cli --output-dir)
+build/

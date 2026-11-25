@@ -1,0 +1,29 @@
+channel,seconds,beacons,file,run
+1,20,412,beacons_ch1.pcap,first
+6,20,517,beacons_ch6.pcap,first
+11,20,100,beacons_ch11.pcap,first
+36,20,297,beacons_ch36.pcap,first
+40,20,0,,first
+44,20,108,beacons_ch44.pcap,first
+48,20,0,,first
+52,20,0,,first
+56,20,0,,first
+60,20,0,,first
+64,20,0,,first
+100,20,0,,first
+104,20,0,,first
+108,20,0,,first
+112,20,0,,first
+116,20,0,,first
+120,20,0,,first
+124,20,0,,first
+128,20,0,,first
+132,20,0,,redo (first run was held on ch 36 by airodump-ng)
+136,20,0,,redo (first run was held on ch 36 by airodump-ng)
+140,20,0,,redo (first run was held on ch 36 by airodump-ng)
+144,20,0,,redo (first run was held on ch 36 by airodump-ng)
+149,20,338,beacons_ch149.pcap,redo (first run was held on ch 36 by airodump-ng)
+153,20,0,,redo (first run was held on ch 36 by airodump-ng)
+157,20,0,,redo (first run was held on ch 36 by airodump-ng)
+161,20,0,,redo (first run was held on ch 36 by airodump-ng)
+165,20,0,,redo (first run was held on ch 36 by airodump-ng)
