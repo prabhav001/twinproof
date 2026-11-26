@@ -1,6 +1,7 @@
-# ESP32-S3 sniffer nodes (Member 1, Step 4)
+# ESP32 sniffer nodes (Member 1, Step 4)
 
-Two ESP32-S3 boards add RSSI from extra spots: **node 1 on channel 1, node 2 on channel 6**
+Two ESP32 boards add RSSI from extra spots: **node 1 (ESP32-S3) on channel 1, node 2 (classic
+ESP32) on channel 6**
 (the two lab AP channels). Each listens on its one channel in promiscuous mode. That is
 receive only; it never transmits. Once a second it prints one JSON line per access point,
 at 115200 baud.
@@ -53,15 +54,24 @@ counts that element in the ie_hash, so the sketch does too.
 
 ## Build and flash (laptop builds, board flashes)
 
-The ESP32 stays plugged into the UNO Q hub, where Linux sees it as `/dev/ttyACM0`. The laptop
-compiles; the board flashes and reads it. That way no cables move.
+The ESP32 stays plugged into the UNO Q hub, where Linux sees node 1 as `/dev/ttyACM0` and node 2
+as `/dev/ttyUSB0`. The laptop compiles; the board flashes and reads it. That way no cables move.
 
 **Laptop tools:** `arduino-cli` 1.6.0 in `%LOCALAPPDATA%\Programs\arduino-cli` and the ESP32
 board package `esp32:esp32` 4.0.0 (about 2.3 GB of downloads, all checked against their published
-SHA-256). The board is ESP32-S3, revision v0.2, 16 MB flash, 8 MB PSRAM, on its native USB port.
-That port is why **USB CDC On Boot must be enabled**, or nothing appears on `/dev/ttyACM0`.
+SHA-256). Node 1 is on the ESP32-S3's native USB port, which is why its build needs **USB CDC On
+Boot enabled**; without it nothing appears on `/dev/ttyACM0`. Node 2's CP2102 needs no such option.
 
-1. Compile on the laptop (node 2: add `--build-property "compiler.cpp.extra_flags=-DNODE=2 -DCHANNEL=6"`):
+| | Node 1 | Node 2 |
+| --- | --- | --- |
+| Chip | ESP32-S3 (rev v0.2), 16 MB flash, 8 MB PSRAM | classic ESP32 (ESP32-D0WD-V3, rev v3.1), 16 MB flash |
+| USB on the board | native USB, `/dev/ttyACM0` | CP2102 USB-serial chip, `/dev/ttyUSB0` |
+| FQBN | `esp32:esp32:esp32s3:USBMode=hwcdc,CDCOnBoot=cdc` | `esp32:esp32:esp32` |
+| Build flags | none (defaults NODE 1, CHANNEL 1) | `--build-property "compiler.cpp.extra_flags=-DNODE=2 -DCHANNEL=6"` |
+| esptool | `--chip esp32s3 -p /dev/ttyACM0` | `--chip esp32 -p /dev/ttyUSB0 -b 460800` |
+| Serial1 to UNO Q D0 (optional) | TX GPIO 17, RX GPIO 18 | TX GPIO 17, RX GPIO 16 |
+
+1. Compile on the laptop (node 1 shown; for node 2 use the FQBN and build flags from the table):
 
 ```powershell
 & "$env:LOCALAPPDATA\Programs\arduino-cli\arduino-cli.exe" compile --fqbn esp32:esp32:esp32s3:USBMode=hwcdc,CDCOnBoot=cdc --output-dir build\node1 esp32/sniffer
@@ -97,7 +107,9 @@ Core 4.x note: `mbedtls/sha256.h` no longer exists there, so the sketch hashes w
 - 10-minute log (`samples/2026-11-25/esp1_ch1_10min.jsonl`, logged with `tools/esp_log.py`):
   1,738 lines in 600 s, all valid JSON, 6 BSSIDs, `akm`/`ie_hash` equal to the ALFA for every
   BSSID both heard, 102 deauth/disassoc counted on BITS-WIFI (normal churn, at most 4 a second).
-- Not done yet: node 2 (second board, channel 6) and a run in the lab.
+- Node 2 (2026-11-26): identified as a classic ESP32 on `/dev/ttyUSB0` and compiled for
+  channel 6 (952 KB, no warnings). Not yet flashed: the board went offline during the copy.
+- Not done yet: flash and check node 2, and a run in the lab.
 
 ## Logging on the board
 
@@ -109,5 +121,5 @@ python3 esp_log.py --port /dev/ttyACM0 --out esp1_ch1.jsonl --duration 600
 ```
 
 Node 2: the hub has few ports, so node 2 is flashed by unplugging node 1 and plugging node 2 in
-(it is then `/dev/ttyACM0` too). In the final setup both must run at once: either two hub
+(node 2 then shows up as `/dev/ttyUSB0`). In the final setup both must run at once: either two hub
 ports, or power one node from a USB charger and wire its TX (GPIO 17) to the UNO Q's D0.

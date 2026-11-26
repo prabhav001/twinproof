@@ -1,4 +1,5 @@
-// TwinProof ESP32-S3 sniffer node (Member 1, Step 4 of the Member 1 guide).
+// TwinProof ESP32 sniffer node (Member 1, Step 4 of the Member 1 guide).
+// Builds for ESP32-S3 (node 1) and classic ESP32 (node 2); see esp32/README.md.
 //
 // Listens on ONE fixed channel in promiscuous mode (receive only, it never
 // transmits) and prints one JSON Observation line per access point per second:
@@ -35,7 +36,12 @@
 
 const int MAX_APS = 48;             // BSSIDs tracked at once
 const int32_t STALE_MS = 30000;     // forget a BSSID not heard for 30 s
-const int UART_RX = 18, UART_TX = 17;
+// Serial1 to the UNO Q header (optional). TX = GPIO 17 on both chip types.
+#if CONFIG_IDF_TARGET_ESP32
+const int UART_RX = 16, UART_TX = 17;   // classic ESP32 (node 2): the usual UART2 pins
+#else
+const int UART_RX = 18, UART_TX = 17;   // ESP32-S3 (node 1)
+#endif
 
 struct Ap {
     bool used, have_beacon;

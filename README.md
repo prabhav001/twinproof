@@ -40,8 +40,8 @@ TwinProof does both halves, on one cheap board:
 flowchart LR
     subgraph SENSE["📡 Sense"]
         A["AWUS1900<br/>main sniffer"]
-        E1["ESP32-S3 #1<br/>channel 1"]
-        E2["ESP32-S3 #2<br/>channel 6"]
+        E1["ESP32-S3 node 1<br/>channel 1"]
+        E2["ESP32 node 2<br/>channel 6"]
     end
 
     subgraph BRAIN["🧠 UNO Q (Linux)"]
@@ -53,7 +53,7 @@ flowchart LR
     end
 
     subgraph ALERT["🚨 Alert"]
-        M["LED matrix + buzzer"]
+        M["LED matrix"]
         S["Spoken alert"]
         D["Wall dashboard"]
     end
@@ -89,10 +89,11 @@ flowchart LR
 |---|---|
 | **Arduino UNO Q** (Qualcomm QRB2210 Linux + STM32U585 MCU) | The brain, the canary radio (onboard Wi-Fi) and the alert outputs |
 | **ALFA AWUS1900** (Realtek RTL8814AU, dual-band) | Main monitor-mode sniffer (driver built from Arduino's kernel source) |
-| **2 × ESP32-S3** | Extra on-channel sensors, so signal strength is seen from different spots |
+| **ESP32-S3 + classic ESP32** | Extra on-channel sensors (channels 1 and 6), so signal strength is seen from different spots |
 | **Raspberry Pis** | A FreeRADIUS server and the authorized evil-twin test rigs |
 | **Lab Wi-Fi routers** | The "real" Enterprise and Personal networks we protect |
-| LED matrix, buzzer, speaker, display | Physical alerts and the wall view |
+| LED matrix (built into the UNO Q) | Physical alert: tick, `!` or `X` |
+| Speaker, display | Spoken alert and wall view (separate dashboard plan) |
 
 ### 🧪 Test scenarios (Raspberry Pi twins)
 
@@ -112,7 +113,9 @@ flowchart LR
 |---|---|
 | Board setup, AWUS1900 driver, monitor mode, boot persistence | ✅ Working |
 | Beacon capture slice (`capture/capture_beacons.py`) | ✅ Written, self-test included |
-| ESP32 sniffers, MCU bridge, alert outputs | 🚧 Not started |
+| Sample captures, 2.4 and 5 GHz (`samples/`) | ✅ Beacon-only, campus traffic, for parser work |
+| Alert relay: UDP 5006 → MCU → LED matrix icons (`board/`) | ✅ Working on the board |
+| ESP32 sniffer nodes (`esp32/`) | ✅ Node 1 working with a 10-min log; node 2 being flashed; lab run pending |
 | Learn / Watch / Explain software | 🚧 Not started |
 | Lab APs, FreeRADIUS, Pi twins, canary | 🚧 Not started |
 | Measured results (detection rate, latency, false alarms) | ⏳ Pending the 20-trial run and 24 h soak |
@@ -151,7 +154,11 @@ On the board, monitor mode is switched on at boot by `twinproof-monitor.service`
 
 ```text
 .
-├── capture/                     # beacon capture slice (Scapy)
+├── board/alert_test/            # App Lab app: UDP 5006 relay + LED matrix sketch
+├── board/forwarder/             # host service that forwards UDP 5006 into the App Lab container
+├── capture/                     # beacon capture slice (Scapy) and multi-channel capture script
+├── esp32/                       # ESP32 sniffer sketch, parser test, board-side logger
+├── samples/                     # beacon-only sample captures and an ESP32 log
 ├── CLAUDE.md                    # project context for Claude Code chats
 ├── TwinProof_..._Proposal_v2.pptx   # hackathon proposal deck
 ├── TwinProof Presentation Script(1).docx

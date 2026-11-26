@@ -15,7 +15,7 @@ This is a prototype built by a team of three (WILP PTC Lab, BITS Pilani). Read t
 
 | Member | Owns | Main tools |
 |---|---|---|
-| 1 | Hardware, sensing, alert outputs | UNO Q, STM32 MCU (Zephyr), 2x ESP32-S3, AWUS1900, LED matrix, speaker, display |
+| 1 | Hardware, sensing, alert outputs | UNO Q, STM32 MCU (Zephyr), ESP32-S3 + classic ESP32 sniffer nodes, AWUS1900, LED matrix |
 | 2 | Detection software on Linux (Learn, Watch, Explain) | Debian on the QRB2210, Python, Scapy, SQLite, FastAPI |
 | 3 | Lab testbed, canary (Verify), testing | Lab APs, FreeRADIUS, Raspberry Pi twin rigs, wpa_supplicant |
 
@@ -27,16 +27,20 @@ Ask which member the user is working as if it is not obvious from the task.
 - **Interfaces:** `wlan0` is the onboard Wi-Fi, reserved for the **canary**. `wlx00c0cab6988c` is the ALFA **AWUS1900** (RTL8814AU, USB ID `0bda:8813`), used as the **sniffer**. `enx...` is the USB Ethernet on the hub.
 - **AWUS1900 driver:** it is not in the stock kernel. The four `rtw88` modules were built from Arduino's kernel source on a laptop (WSL) and installed in `/lib/modules/$(uname -r)/extra/`. They fit only this exact kernel and must be rebuilt if a board update changes it. `twinproof-monitor.service` runs `/usr/local/bin/twinproof-monitor.sh <channel>` at boot (monitor mode, default channel 1). The detection software hops channels itself and must not call that script while running. The full rebuild recipe is in the team doc's Progress tab.
 - **Lab network (isolated, never connected to campus):** subnet `192.168.50.0/24`, **2.4 GHz only**, channels 1 and 6. SSIDs `TwinProof_Lab_Ent` (WPA2-Enterprise) and `TwinProof_Lab_PSK` (WPA2-Personal). Lab AP 1 `.1` (channel 1, DHCP), Lab AP 2 `.2` (channel 6), RADIUS Pi `.10` (static), UNO Q `.20` (reservation). Twin Pis get DHCP.
-- **Sniffing split:** AWUS1900 = main sniffer, onboard `wlan0` = canary, ESP32-S3 nodes = extra RSSI vantage points. Node 1 is fixed on channel 1 and node 2 on channel 6. They send one JSON summary line per AP per second at 115200 baud.
+- **Sniffing split:** AWUS1900 = main sniffer, onboard `wlan0` = canary, ESP32 nodes = extra RSSI vantage points. Node 1 is fixed on channel 1 and node 2 on channel 6. They send one JSON summary line per AP per second at 115200 baud (Observation format without `ts`; the reader adds it). Code and steps: `esp32/README.md`.
+- **ESP32 nodes:** node 1 is an **ESP32-S3** on its native USB port (`/dev/ttyACM0` on the board; build with `CDCOnBoot=cdc`). Node 2 is a **classic ESP32** (ESP32-D0WD-V3) behind a CP2102 USB-serial chip (`/dev/ttyUSB0`; FQBN `esp32:esp32:esp32`). Compile on the laptop (`arduino-cli`, ESP32 core 4.0.0); flash from the board with Debian's `esptool` 4.7.0, which needs `--no-stub`.
+- **Alert path:** engine sends `{"state": ...}` to UDP 5006 on the board → `twinproof-udp-forward.service` (host) → App Lab app `~/ArduinoApps/twinproof-alert` (Docker container; App Lab can only publish TCP ports, hence the forwarder) → `Bridge.call("set_state", 0|1|2)` → LED matrix. Code: `board/alert_test/`, `board/forwarder/`.
+- **One program drives the sniffer at a time.** On 2026-11-25 a stray `airodump-ng -c 36` silently held the AWUS1900 on channel 36 while `iw set channel` still reported success. Check the radiotap frequency of captured frames.
 - **Evil-twin scenarios (Raspberry Pis, plain `hostapd`):** A open downgrade, B PSK impostor, C rogue RADIUS (hostapd's own EAP server with a fake certificate), D1 cloned BSSID on another channel, D2 cloned BSSID on the same channel. Scenarios are started over SSH from the UNO Q so `t0` shares the engine's clock.
 - **Shared formats (UDP):** frames go to port 5005, MCU state to 5006, verdict JSON to 5007. The Observation, canary job/result and Verdict JSON formats are defined in the Member 2 guide, Step 2.
 
 ## Open items (check the doc's Progress tab for the live state)
 
-- Move the board's SSH and internet to Ethernet so `wlan0` is free for the canary.
-- Two ESP32s but the sketch reads one UART (`Serial1`, D0). Either find a second UART pin or use the USB fallback (`/dev/ttyACM0` and `/dev/ttyACM1`).
-- Not started: MCU sketch and Python relay, ESP32 sniffers, alerts, Member 2's software, Member 3's lab.
-- Optional: 5 GHz capture test on the AWUS1900.
+- Done (Member 1): UDP 5006 alert relay and LED matrix icons, ESP32 sniffer sketch (both nodes), 10-minute ESP32 log and the 2.4/5 GHz capture test (`samples/2026-11-25/`).
+- `wlan0` is currently connected to campus Wi-Fi (board at `172.16.63.x`) because no cable was at hand. Before canary work, go back to the Ethernet link (`192.168.50.20`) and disconnect `wlan0`.
+- Both ESP32 nodes must run at the same time in the final setup, but the hub is short of ports. Options: a bigger hub, or power one node from a USB charger and wire its TX (GPIO 17) to the UNO Q's D0 (`Serial1`). The two nodes already get distinct device names (`/dev/ttyACM0`, `/dev/ttyUSB0`).
+- Not yet checked: that `twinproof-udp-forward.service` and the `twinproof-alert` app come back after a reboot.
+- Not started: Member 2's software, Member 3's lab. ESP32 nodes not yet run in the lab.
 
 ## Guardrails (always follow)
 
