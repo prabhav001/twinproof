@@ -35,4 +35,6 @@ Turn it off: `sudo systemctl disable --now twinproof-udp-forward.service`.
 - Installed as `twinproof-udp-forward.service` (enabled, runs as `arduino`). Through the
   service, all three states from the laptop and from `127.0.0.1` were relayed, the two bad
   packets were dropped, extra JSON keys were ignored, and there were 0 `Bridge.call` failures.
-  Not yet checked: that it comes back after a reboot.
+- Reboot (power cycle on 2026-11-26): the service came back by itself and was active 8 minutes
+  after boot. The relay app it forwards to did not, because no App Lab default app was set (fixed,
+  see `board/alert_test/README.md`).

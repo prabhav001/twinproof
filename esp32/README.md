@@ -107,9 +107,16 @@ Core 4.x note: `mbedtls/sha256.h` no longer exists there, so the sketch hashes w
 - 10-minute log (`samples/2026-11-25/esp1_ch1_10min.jsonl`, logged with `tools/esp_log.py`):
   1,738 lines in 600 s, all valid JSON, 6 BSSIDs, `akm`/`ie_hash` equal to the ALFA for every
   BSSID both heard, 102 deauth/disassoc counted on BITS-WIFI (normal churn, at most 4 a second).
-- Node 2 (2026-11-26): identified as a classic ESP32 on `/dev/ttyUSB0` and compiled for
-  channel 6 (952 KB, no warnings). Not yet flashed: the board went offline during the copy.
-- Not done yet: flash and check node 2, and a run in the lab.
+- Node 2 (2026-11-26): classic ESP32 on `/dev/ttyUSB0`, compiled for channel 6 (952 KB, no
+  warnings) and flashed from the board (4 MB at 460800 baud in 130 s, hash verified). **It does
+  not run on hub power:** it resets about 4 times a second with `Brownout detector was triggered`
+  as soon as its Wi-Fi radio starts. The UNO Q's one USB-C port feeds the AWUS1900, the Ethernet
+  adapter and both ESP32s; node 1 (S3) copes, node 2 does not. Fix with power, not code: a
+  separate USB charger (5 V, 1 A or more) or a powered hub, and a short, thick USB cable. Do not
+  disable the brownout detector.
+- Both nodes plugged in together (2026-11-26): node 1 kept working (45 lines in 15 s) while node 2
+  was browning out.
+- Not done yet: node 2 on proper power, then both nodes together, and a run in the lab.
 
 ## Logging on the board
 

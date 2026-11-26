@@ -64,6 +64,19 @@ ssh arduino@<board-ip> "arduino-app-cli app stop ~/ArduinoApps/twinproof-alert; 
 Start recompiles and flashes the MCU (about 20 s). A row that is not 13 characters long
 shifts the picture, so count carefully. You can also paste the file into App Lab and press Run.
 
+## Start at boot
+
+App Lab starts an app at boot only if it is the board's **default app**. Until 2026-11-26 none
+was set, so after a power cycle the relay was not running (the forwarder service was). Now set:
+
+```bash
+arduino-app-cli properties get default            # Default app: TwinProof Alert
+arduino-app-cli properties set default ~/ArduinoApps/twinproof-alert
+```
+
+Not yet proven with a reboot: after the next `sudo reboot`, `arduino-app-cli app ps` should show it
+running.
+
 ## How packets reach it
 
 App Lab runs the Python side in a Docker container and can only publish TCP ports

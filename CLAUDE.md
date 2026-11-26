@@ -23,7 +23,7 @@ Ask which member the user is working as if it is not obvious from the task.
 
 ## Hardware and network facts
 
-- **Board:** hostname `twinproof`, Debian 13 (trixie), kernel `7.0.0-g122c2c22d838` (Arduino branch `qcom-v7.0.0-unoq`). SSH: `ssh arduino@twinproof.local`. WSL cannot resolve `.local`, so use the board's IP from WSL. `iw` lives in `/usr/sbin`, so use `sudo iw`.
+- **Board:** hostname `twinproof`, Debian 13 (trixie), kernel `7.0.0-g122c2c22d838` (Arduino branch `qcom-v7.0.0-unoq`). SSH: `ssh arduino@twinproof.local`. Windows' own `ssh` (PowerShell) resolves `.local`; Git Bash's `ssh` and WSL cannot, so use the board's IP there. On the lab cable the board is `192.168.50.20`. If SSH ever asks to trust a new host key for an address you think is the board, answer no: it is a different machine (this happened with 172.16.63.119). `iw` lives in `/usr/sbin`, so use `sudo iw`.
 - **Interfaces:** `wlan0` is the onboard Wi-Fi, reserved for the **canary**. `wlx00c0cab6988c` is the ALFA **AWUS1900** (RTL8814AU, USB ID `0bda:8813`), used as the **sniffer**. `enx...` is the USB Ethernet on the hub.
 - **AWUS1900 driver:** it is not in the stock kernel. The four `rtw88` modules were built from Arduino's kernel source on a laptop (WSL) and installed in `/lib/modules/$(uname -r)/extra/`. They fit only this exact kernel and must be rebuilt if a board update changes it. `twinproof-monitor.service` runs `/usr/local/bin/twinproof-monitor.sh <channel>` at boot (monitor mode, default channel 1). The detection software hops channels itself and must not call that script while running. The full rebuild recipe is in the team doc's Progress tab.
 - **Lab network (isolated, never connected to campus):** subnet `192.168.50.0/24`, **2.4 GHz only**, channels 1 and 6. SSIDs `TwinProof_Lab_Ent` (WPA2-Enterprise) and `TwinProof_Lab_PSK` (WPA2-Personal). Lab AP 1 `.1` (channel 1, DHCP), Lab AP 2 `.2` (channel 6), RADIUS Pi `.10` (static), UNO Q `.20` (reservation). Twin Pis get DHCP.
@@ -37,9 +37,10 @@ Ask which member the user is working as if it is not obvious from the task.
 ## Open items (check the doc's Progress tab for the live state)
 
 - Done (Member 1): UDP 5006 alert relay and LED matrix icons, ESP32 sniffer sketch (both nodes), 10-minute ESP32 log and the 2.4/5 GHz capture test (`samples/2026-11-25/`).
-- `wlan0` is currently connected to campus Wi-Fi (board at `172.16.63.x`) because no cable was at hand. Before canary work, go back to the Ethernet link (`192.168.50.20`) and disconnect `wlan0`.
-- Both ESP32 nodes must run at the same time in the final setup, but the hub is short of ports. Options: a bigger hub, or power one node from a USB charger and wire its TX (GPIO 17) to the UNO Q's D0 (`Serial1`). The two nodes already get distinct device names (`/dev/ttyACM0`, `/dev/ttyUSB0`).
-- Not yet checked: that `twinproof-udp-forward.service` and the `twinproof-alert` app come back after a reboot.
+- `wlan0` still auto-joins campus Wi-Fi (172.16.63.x) when no cable is in. Before canary work, use the Ethernet link (`192.168.50.20`) and disconnect `wlan0`. Confirm which subnet is really the lab: the docs say 192.168.50.0/24, and 172.16.63.0/24 looks like a shared campus network (managed switches, servers, a Windows PC).
+- ESP32 node 2 (classic ESP32) is flashed but browns out on hub power (resets with `Brownout detector was triggered`). Give it its own 5 V supply (USB charger or powered hub) and a short cable. If it then has no data link to the board, wire its TX (GPIO 17) to the UNO Q's D0 (`Serial1`). Node 1 is `/dev/ttyACM0`, node 2 `/dev/ttyUSB0`.
+- Reboot: `twinproof-udp-forward.service` comes back by itself (checked 2026-11-26). The `twinproof-alert` app did not, because no App Lab default app was set; it is now the default (`arduino-app-cli properties get default`), but that still needs one reboot to prove.
+- Change the board password (`passwd`): on 2026-11-26 it was typed into another machine (172.16.63.119) by mistake.
 - Not started: Member 2's software, Member 3's lab. ESP32 nodes not yet run in the lab.
 
 ## Guardrails (always follow)
