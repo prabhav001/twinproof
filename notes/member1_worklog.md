@@ -1,0 +1,60 @@
+# Member 1 work log
+
+Running notes, newest at the bottom. The team doc's Progress tab gets the short version;
+this file keeps the step-by-step detail. Times are local (IST) unless marked UTC.
+
+## 2026-11-25
+
+- **Alert relay (task 1).** Found the App Lab alert test (`board/alert_test/`, untracked). Board
+  copy `~/ArduinoApps/blink-led-3-stated` is the verified small-LED version; the laptop copy had
+  the untested matrix sketch. Wrote the UDP 5006 relay (`python/main.py`): JSON
+  `{"state": ...}` -> `Bridge.call("set_state", 0|1|2)`, drops anything else, re-sends every 5 s.
+- App Lab runs the Python side in Docker and `app.yaml ports:` only publishes TCP, so UDP never
+  arrived. Added `board/forwarder/` (host systemd service, UDP 5006 -> container IP).
+  Installed by the user (sudo). Tested from laptop and 127.0.0.1: all states relayed, bad
+  packets dropped. Matrix icons confirmed by eye.
+- **ESP32 sniffer (task 3).** Wrote `esp32/sniffer/` with the parser in `beacon_parse.h`; checked
+  against Scapy on 2,466 sample beacons + 10 synthetic: all fields identical.
+- Toolchain: arduino-cli 1.6.0 (checksum verified) + ESP32 core 4.0.0 on the laptop (2.3 GB;
+  campus Wi-Fi kept resetting GitHub, finished with resumable curl + dl.espressif.com mirror,
+  all SHA-256 checked). Core 4.x has no `mbedtls/sha256.h` -> used `SHA256Builder`.
+- Board: Debian `esptool` 4.7.0 installed by the user; needs `--no-stub`.
+- Node 1 (ESP32-S3, `/dev/ttyACM0`) flashed from the board; output matches the ALFA.
+- **Captures.** AWUS1900 20 s on 28 channels (2.4 + 5 GHz) with `capture/capture_channels.sh`,
+  ESP32 node 1 logged 10 min on ch 1. A stray `airodump-ng -c 36` (someone else's, on a campus
+  BSSID) held the ALFA on ch 36 from 11:22 UTC; 132-165 re-captured after it was stopped.
+  Results in `samples/2026-11-25/`. 5 GHz test passed.
+
+## 2026-11-26
+
+- Second sniffer board is a **classic ESP32** (ESP32-D0WD-V3) behind a CP2104, seen as
+  `/dev/ttyUSB0`. Sketch now builds for both chips. Node 2 compiled for ch 6.
+- Board went offline (power cycle; laptop and board both changed addresses). Not at .243 or
+  192.168.50.20; 172.16.63.119 turned out to be an Ubuntu 22.04 machine (different host key), not
+  the board. The board password was typed into it by mistake -> change it (`passwd`).
+- Subnet sweep of 172.16.63.0/24 (on the user's word that it is the lab): 44 hosts, 12 with SSH,
+  none the board. It looks like a shared campus network (managed switches at .1-.3, servers, a
+  Windows PC). Stopped sweeping until the lab subnet is confirmed.
+- Board found on the lab cable via `twinproof.local` (Windows' own ssh resolves it; Git Bash does
+  not). It is `192.168.50.20`.
+- Reboot check: forwarder came back; alert app did not (no App Lab default app). Set it:
+  `arduino-app-cli properties set default ~/ArduinoApps/twinproof-alert`. Relay works.
+- Node 2 flashed from the board (130 s, verified) but **browns out on hub power**
+  (`Brownout detector was triggered`, ~4 resets/s when Wi-Fi starts). Kernel also logged the
+  ALFA briefly disconnecting at boot, so the hub's power is tight. Node 1 is fine.
+- Laptop power test for node 2: Windows sees the CP2104 but has no driver (status Error, no COM
+  port). Tried to download the Silicon Labs CP210x Universal Windows Driver (v11.6.0) for the
+  user: the silabs.com CDN answers scripted downloads with "Access Denied" (bot protection, not
+  bypassed), and the app's built-in browser cannot save files. The user downloads it in their own
+  browser from silabs.com > CP210x USB to UART Bridge VCP Drivers > Downloads, or gets it from
+  Windows Update > Optional updates.
+- User downloaded `CP210x_Universal_Windows_Driver.zip` (0.28 MB, SHA-256 6d925947...). Checked:
+  every `silabser.sys` is validly signed by Silicon Laboratories Inc., and `silabser.cat` by
+  Microsoft Windows Hardware Compatibility Publisher (WHQL). The .inf lists `VID_10C4&PID_EA60`
+  (our CP2104). Install = `pnputil /add-driver ...\silabser.inf /install` in an admin PowerShell.
+- User installed it; node 2 appeared as **COM6** ("Silicon Labs CP210x USB to UART Bridge").
+- **Node 2 on laptop USB power works:** 37 valid JSON lines in 12 s, 0 brownout resets, `src` esp2,
+  `ch` 6, 3 BSSIDs (BITS-WILP, Smart TV, DIRECT-96-HP). `akm` and `ie_hash` match the ALFA
+  channel-6 capture from 2026-11-25 for all three. **Conclusion: the brownout is the hub's power,
+  not the board or the firmware.** On the UNO Q, node 2 needs its own 5 V supply (or a stronger
+  powered hub); if powered separately without a data link, use GPIO 17 -> D0.

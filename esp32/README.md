@@ -116,7 +116,12 @@ Core 4.x note: `mbedtls/sha256.h` no longer exists there, so the sketch hashes w
   disable the brownout detector.
 - Both nodes plugged in together (2026-11-26): node 1 kept working (45 lines in 15 s) while node 2
   was browning out.
-- Not done yet: node 2 on proper power, then both nodes together, and a run in the lab.
+- Node 2 on laptop USB power (2026-11-26, COM6): 37 valid lines in 12 s, no brownouts, `ch` 6,
+  3 BSSIDs, and `akm`/`ie_hash` equal to the ALFA channel-6 capture for all three. So the firmware
+  is fine and the hub's power is the problem. On Windows the CP2104 needs the Silicon Labs CP210x
+  Universal Windows Driver (11.6.0, WHQL-signed); Linux has the driver built in.
+- Not done yet: both nodes running together on the UNO Q (node 2 needs its own power), and a run
+  in the lab.
 
 ## Logging on the board
 
