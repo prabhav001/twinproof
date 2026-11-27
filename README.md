@@ -114,8 +114,10 @@ flowchart LR
 | Board setup, AWUS1900 driver, monitor mode, boot persistence | ✅ Working |
 | Beacon capture slice (`capture/capture_beacons.py`) | ✅ Written, self-test included |
 | Sample captures, 2.4 and 5 GHz (`samples/`) | ✅ Beacon-only, campus traffic, for parser work |
-| Alert relay: UDP 5006 → MCU → LED matrix icons (`board/`) | ✅ Working on the board |
-| ESP32 sniffer nodes (`esp32/`) | ✅ Node 1 working with a 10-min log; node 2 being flashed; lab run pending |
+| Alert relay: UDP 5006 → MCU → LED matrix icons (`board/`) | ✅ Working on the board, forwarder survives reboot |
+| ESP32 sniffer nodes (`esp32/`) | ✅ Firmware matches the ALFA on both nodes. Node 1 runs on the board (10-min log). Node 2 works on laptop power but browns out on the UNO Q hub, so it needs its own 5 V supply |
+| ESP32 lines to the engine (UDP 5005) | 🚧 Logged to file only; live forwarding still to do |
+| Wiring and pin list (`hardware/`) | 📝 Desk-checked; Serial1 bench test and wiring photo pending |
 | Learn / Watch / Explain software | 🚧 Not started |
 | Lab APs, FreeRADIUS, Pi twins, canary | 🚧 Not started |
 | Measured results (detection rate, latency, false alarms) | ⏳ Pending the 20-trial run and 24 h soak |
@@ -158,6 +160,8 @@ On the board, monitor mode is switched on at boot by `twinproof-monitor.service`
 ├── board/forwarder/             # host service that forwards UDP 5006 into the App Lab container
 ├── capture/                     # beacon capture slice (Scapy) and multi-channel capture script
 ├── esp32/                       # ESP32 sniffer sketch, parser test, board-side logger
+├── hardware/                    # pin list and the Serial1 bench-test sketch
+├── notes/                       # running work logs (Member 1)
 ├── samples/                     # beacon-only sample captures and an ESP32 log
 ├── CLAUDE.md                    # project context for Claude Code chats
 ├── TwinProof_..._Proposal_v2.pptx   # hackathon proposal deck

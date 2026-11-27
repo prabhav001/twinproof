@@ -1,6 +1,6 @@
 # TwinProof: project context for Claude
 
-TwinProof is an edge Wi-Fi "evil twin" guard for the IIITB COMET Foundation x Qualcomm Hackathon 2026 (PS 02, Wi-Fi Security). It runs on an Arduino UNO Q and follows four stages: **Learn** (baseline the real APs), **Watch** (flag suspects in under 10 s), **Verify** (a safe canary client tests the suspect), **Explain** (verdict with plain-English evidence, plus LED, buzzer, voice and a wall dashboard).
+TwinProof is an edge Wi-Fi "evil twin" guard for the IIITB COMET Foundation x Qualcomm Hackathon 2026 (PS 02, Wi-Fi Security). It runs on an Arduino UNO Q and follows four stages: **Learn** (baseline the real APs), **Watch** (flag suspects in under 10 s), **Verify** (a safe canary client tests the suspect), **Explain** (verdict with plain-English evidence, plus LED matrix, voice and a wall dashboard).
 
 This is a prototype built by a team of three (WILP PTC Lab, BITS Pilani). Read this file first in every new chat, then read the team doc for the current status.
 
@@ -20,6 +20,13 @@ This is a prototype built by a team of three (WILP PTC Lab, BITS Pilani). Read t
 | 3 | Lab testbed, canary (Verify), testing | Lab APs, FreeRADIUS, Raspberry Pi twin rigs, wpa_supplicant |
 
 Ask which member the user is working as if it is not obvious from the task.
+
+## Team workflow
+
+- All three members share one Claude account, so **every chat must start by saying which member you are (1, 2 or 3)**. If the first message does not say, ask before doing anything.
+- Chats are disposable and are not shared between members. Anything that matters goes into the team doc's "Progress & shared info" tab or this repo. Each member logs dated lines under their own name (e.g. `2026-11-20, Member 2: ...`).
+- Work moves between cloud and laptop through git, on branch `main-mu3x13`. Pull before starting and only commit or push when the user asks.
+- Secrets stay in a `.env` file that is never committed.
 
 ## Hardware and network facts
 

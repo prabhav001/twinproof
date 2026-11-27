@@ -58,3 +58,14 @@ this file keeps the step-by-step detail. Times are local (IST) unless marked UTC
   channel-6 capture from 2026-11-25 for all three. **Conclusion: the brownout is the hub's power,
   not the board or the firmware.** On the UNO Q, node 2 needs its own 5 V supply (or a stronger
   powered hub); if powered separately without a data link, use GPIO 17 -> D0.
+
+## 2026-11-27
+
+- Checked Member 1's work against the guide's "Done when" list. Open: node 2 on the UNO Q (power),
+  ESP32 lines to UDP 5005 (only logged to file so far), wiring photo / Serial1 bench test, and the
+  commits were only local.
+- Merged the team branch `origin/main-mu3x13` (Team workflow section in CLAUDE.md, `hardware/`
+  pin list and the `pin_check` bench-test sketch) into `alert-relay`. README conflict: kept the
+  newer hardware rows. Updated the README status table and tree, and `hardware/README.md` for the
+  classic ESP32 on `/dev/ttyUSB0` and the hub power result.
+- Pushed everything to GitHub on `main-mu3x13`, the team's shared branch.
