@@ -68,4 +68,6 @@ this file keeps the step-by-step detail. Times are local (IST) unless marked UTC
   pin list and the `pin_check` bench-test sketch) into `alert-relay`. README conflict: kept the
   newer hardware rows. Updated the README status table and tree, and `hardware/README.md` for the
   classic ESP32 on `/dev/ttyUSB0` and the hub power result.
-- Pushed everything to GitHub on `main-mu3x13`, the team's shared branch.
+- Pushed everything to GitHub on `main-mu3x13`, the team's shared branch, and `alert-relay` as a
+  backup. Then, on the user's request, fast-forwarded GitHub's `main` to the same commit, so
+  `main` and `main-mu3x13` now match.
