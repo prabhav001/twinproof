@@ -1,0 +1,99 @@
+# TwinProof lab: one definition of every test access point, used by
+#   * the Raspberry Pi lab agents (lab/pi-agent) to render hostapd configurations, and
+#   * the simulated RF environment (backend/twinproof/simworld.py), so both modes run the same scenarios.
+#
+# "label" is ground truth for the evaluation module only.  The detection engine never reads it.
+# Secrets (agent token, dummy RADIUS password, lab PSK) are NOT here: they live in lab-secrets.env,
+# made by lab/make_lab_bundle.sh, copied into each Pi's /etc/twinproof-lab/agent.yaml and the board's
+# /etc/twinproof/twinproof.yaml.  Never commit that file.
+
+network:
+  ssid: TwinProof_Lab_Ent
+  country: IN
+  radius_identity: canary_test_user@twinproof.lab   # dummy lab test account (no real person)
+
+# Lab Ethernet 192.168.50.0/24, fixed addresses, no DHCP and no router needed (see the hardware runbook).
+# A role may list several Pis: the first that answers is used; if it cannot start a profile the next
+# one takes over.  The Pi 4 is the hot spare impostor (and the canary fallback radio).
+roles:
+  trusted:  {title: "Trusted AP 1",       agents: ["http://192.168.50.11:8780"], hardware: "Raspberry Pi 5 #1, onboard Wi-Fi (CYW43455, brcmfmac)"}
+  twin:     {title: "Impostor (test AP)", agents: ["http://192.168.50.12:8780", "http://192.168.50.14:8780"],
+             hardware: "Raspberry Pi 5 #2, onboard Wi-Fi (spare: Raspberry Pi 4)"}
+  trusted2: {title: "Trusted AP 2",       agents: ["http://192.168.50.13:8780"], hardware: "Raspberry Pi 5 #3, onboard Wi-Fi"}
+
+profiles:
+  trusted-ent:
+    role: trusted
+    title: "Trusted, WPA2-Enterprise, channel 1"
+    ssid: TwinProof_Lab_Ent
+    channel: 1
+    security: WPA2-ENT
+    cert: lab
+    mac: native
+    label: trusted
+  trusted2-ent:
+    role: trusted2
+    title: "Second trusted AP, WPA2-Enterprise, channel 6"
+    ssid: TwinProof_Lab_Ent
+    channel: 6
+    security: WPA2-ENT
+    cert: lab
+    mac: native
+    label: trusted
+  twin-ent:
+    role: twin
+    title: "Impostor with a rogue RADIUS cert, channel 6"
+    ssid: TwinProof_Lab_Ent
+    channel: 6
+    security: WPA2-ENT
+    cert: rogue
+    mac: native
+    label: evil_twin
+  twin-open:
+    role: twin
+    title: "Impostor downgraded to open, channel 6"
+    ssid: TwinProof_Lab_Ent
+    channel: 6
+    security: OPEN
+    mac: native
+    label: evil_twin
+  twin-psk:
+    role: twin
+    title: "Impostor switched to WPA2-Personal, channel 6"
+    ssid: TwinProof_Lab_Ent
+    channel: 6
+    security: WPA2-PSK
+    passphrase: not-the-real-key-1234
+    mac: native
+    label: evil_twin
+  twin-clone:
+    role: twin
+    title: "Impostor cloning Trusted AP 1's BSSID, channel 1"
+    ssid: TwinProof_Lab_Ent
+    channel: 1
+    security: WPA2-ENT
+    cert: rogue
+    mac: clone:trusted
+    label: evil_twin
+  twin-clone-ch6:
+    role: twin
+    title: "Impostor cloning Trusted AP 1's BSSID, channel 6"
+    ssid: TwinProof_Lab_Ent
+    channel: 6
+    security: WPA2-ENT
+    cert: rogue
+    mac: clone:trusted
+    label: evil_twin
+
+# Simulated RF environment (used only when the source is "simulated"; everything it produces is
+# stamped SIMULATED).  Positions in metres on the demo bench; radio model: log-distance path loss.
+simulation:
+  path_loss: {pl0_db: 40.0, exponent: 3.0, noise_db: 1.8, loss_prob: 0.08}
+  sensors:
+    unoq-alfa: {position: [1.5, 1.0], clock_ppm: 3.1}
+    esp32-a:   {position: [0.2, 1.8], clock_ppm: -7.4}
+    esp32-b:   {position: [2.8, 1.8], clock_ppm: 11.2}
+  devices:
+    trusted:  {position: [0.4, 0.3], tx_dbm: 15, skew_ppm: 12.7, uptime_s: 86400,  vendor: [WMM, Broadcom], ht_cap: "0x1062", oui: "b8:27:eb"}
+    trusted2: {position: [2.7, 0.3], tx_dbm: 15, skew_ppm: -4.9, uptime_s: 172000, vendor: [WMM, Broadcom], ht_cap: "0x1062", oui: "dc:a6:32"}
+    twin:     {position: [2.6, 1.9], tx_dbm: 18, skew_ppm: 27.3, uptime_s: 2400,   vendor: [WMM],           ht_cap: "0x116e", oui: "00:c0:ca"}

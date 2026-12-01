@@ -116,10 +116,10 @@ flowchart LR
 | Sample captures, 2.4 and 5 GHz (`samples/`) | ✅ Beacon-only, campus traffic, for parser work |
 | Alert relay: UDP 5006 → MCU → LED matrix icons (`board/`) | ✅ Working on the board, forwarder survives reboot |
 | ESP32 sniffer nodes (`esp32/`) | ✅ Firmware matches the ALFA on both nodes. Node 1 runs on the board (10-min log). Node 2 works on laptop power but browns out on the UNO Q hub, so it needs its own 5 V supply |
-| ESP32 lines to the engine (UDP 5005) | 🚧 Forwarder and boot service written (`esp32/tools/`), tested with a fake serial port; board test pending |
+| ESP32 lines to the engine (UDP 5005) | 🚧 Forwarder and boot service written (`esp32/tools/`), tested with a fake serial port; board test pending. The engine reads these lines (and the same lines forwarded from a Pi by `lab/pi-agent/esp_forward.py`) |
 | Wiring and pin list (`hardware/`) | 📝 Desk-checked; Serial1 bench test and wiring photo pending |
-| Learn / Watch / Explain software | 🚧 Not started |
-| Lab APs, FreeRADIUS, Pi twins, canary | 🚧 Not started |
+| Learn / Watch / Explain software (`backend/`, dashboard `frontend/`) | 🧪 Written; 42 tests and all scenarios pass in simulation. Not yet run on the board |
+| Lab APs, Pi twins, canary (`lab/`), alarm phone app (`android/`) | 🧪 Written and tested with stand-ins; first hardware run pending (see the hardware runbook) |
 | Measured results (detection rate, latency, false alarms) | ⏳ Pending the 20-trial run and 24 h soak |
 
 > **No performance numbers are claimed yet.** Targets (≥ 95 % detection, < 10 s to flag, < 60 s to confirm, ≤ 1 false alarm per day) will be reported only as *measured* results, including misses.
@@ -156,20 +156,28 @@ On the board, monitor mode is switched on at boot by `twinproof-monitor.service`
 
 ```text
 .
+├── android/                     # TwinProof Alarm phone app (APK + source)
+├── backend/                     # detection engine: Learn, Watch, Verify, Explain + API (Python, FastAPI)
 ├── board/alert_test/            # App Lab app: UDP 5006 relay + LED matrix sketch
 ├── board/forwarder/             # host service that forwards UDP 5006 into the App Lab container
 ├── capture/                     # beacon capture slice (Scapy) and multi-channel capture script
+├── config/                      # engine config for the board (secrets filled in by the installer)
+├── deploy/                      # board installer, lab network step, preflight check, laptop relay
+├── docs/                        # app docs (APP.md), architecture, API, demo and testing notes
 ├── esp32/                       # ESP32 sniffer sketch, parser test, board-side logger
+├── frontend/                    # dashboard (React); built copy in frontend/dist
 ├── hardware/                    # pin list and the Serial1 bench-test sketch
+├── lab/                         # Pi lab agent, AP profiles, scenario certificates script
 ├── notes/                       # running work logs (Member 1)
 ├── samples/                     # beacon-only sample captures and an ESP32 log
+├── start-twinproof.bat          # laptop launcher: dashboard, phone link, copy to board
 ├── CLAUDE.md                    # project context for Claude Code chats
 ├── TwinProof_..._Proposal_v2.pptx   # hackathon proposal deck
 ├── TwinProof Presentation Script(1).docx
 └── TwinProof - Step-by-Step Setup & Implementation Guide.docx   # early draft, partly outdated
 ```
 
-The three-person work plan, step-by-step guides and live progress log are kept in a shared team document.
+The three-person work plan, step-by-step guides and live progress log are kept in a shared team document. Setting up the app on the real bench (UNO Q, four Pis, ESP32 nodes, webcam, phone) and running every scenario is covered in the **TwinProof hardware runbook** (Claude Docs: https://claude.ai/artifact/1D3utuS1ANf1mS1JALF487). App overview and local run: [`docs/APP.md`](docs/APP.md).
 
 ---
 

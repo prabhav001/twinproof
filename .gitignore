@@ -33,3 +33,13 @@ Thumbs.db
 
 # Local build output (arduino-cli --output-dir)
 build/
+
+# TwinProof app (backend/, frontend/, lab/, android/)
+.data/
+frontend/node_modules/
+# Generated per lab by lab/make_lab_bundle.sh: certificates, keys and lab-secrets.env
+lab/certs/out/
+lab/bundle/
+android/build/
+android/lab-release.jks
+_to_delete/

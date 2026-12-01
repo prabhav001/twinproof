@@ -1,0 +1,18 @@
+[Unit]
+Description=TwinProof - Wi-Fi evil-twin detector (UNO Q)
+# twinproof-monitor.service (boot-time monitor mode on channel 1) may run first; TwinProof then owns
+# the channel of the AWUS1900 and the onboard wlan0 for the canary.
+# network.target only: the server binds 0.0.0.0, so it must not wait for a cable or an address
+After=network.target arduino-router.service twinproof-monitor.service
+
+[Service]
+Type=simple
+Environment=TWINPROOF_CONFIG=/etc/twinproof/twinproof.yaml
+WorkingDirectory=/opt/twinproof
+ExecStart=/usr/bin/python3 /opt/twinproof/backend/run.py
+Restart=always
+RestartSec=2
+Nice=-5
+
+[Install]
+WantedBy=multi-user.target

@@ -48,7 +48,8 @@ Ask which member the user is working as if it is not obvious from the task.
 - ESP32 node 2 (classic ESP32) is flashed but browns out on hub power (resets with `Brownout detector was triggered`). Give it its own 5 V supply (USB charger or powered hub) and a short cable. If it then has no data link to the board, wire its TX (GPIO 17) to the UNO Q's D0 (`Serial1`). Node 1 is `/dev/ttyACM0`, node 2 `/dev/ttyUSB0`.
 - Reboot: `twinproof-udp-forward.service` comes back by itself (checked 2026-11-26). The `twinproof-alert` app did not, because no App Lab default app was set; it is now the default (`arduino-app-cli properties get default`), but that still needs one reboot to prove.
 - Change the board password (`passwd`): on 2026-11-26 it was typed into another machine (172.16.63.119) by mistake.
-- Not started: Member 2's software, Member 3's lab. ESP32 nodes not yet run in the lab.
+- Member 2's software (`backend/`, `frontend/`) and Member 3's lab (`lab/`, `deploy/`, `android/`) are written and pass in simulation, but have not yet run on the board or the Pis. Setup steps: the TwinProof hardware runbook (Claude Docs, https://claude.ai/artifact/1D3utuS1ANf1mS1JALF487). ESP32 nodes not yet run in the lab.
+- The engine never opens a serial port that another program holds (e.g. `twinproof-esp@ttyACM0.service`); it then takes that node's lines from UDP 5005.
 
 ## Guardrails (always follow)
 

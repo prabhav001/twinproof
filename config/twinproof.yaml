@@ -1,0 +1,69 @@
+# TwinProof configuration (copied to /etc/twinproof/twinproof.yaml by deploy/unoq/install.sh, which also
+# fills in the secrets from lab-secrets.env and the pinned certificate hash).
+# Values not given here use the defaults in backend/twinproof/config.py.
+#
+# Lab network (no router needed): 192.168.50.0/24 on an Ethernet switch, fixed addresses
+#   UNO Q .20   Pi 5 #1 trusted AP .11   Pi 5 #2 impostor .12   Pi 5 #3 trusted AP 2 .13   Pi 4 spare .14   laptop .5
+
+site:
+  name: TwinProof Lab
+  location: IIITB COMET demo bench
+  public_url: http://192.168.50.20:8080        # what the phone opens
+
+server: {host: 0.0.0.0, port: 8080}
+data_dir: /var/lib/twinproof
+source: live                                   # live | simulated (switchable on the Demo page)
+
+protected_networks:
+  - ssid: TwinProof_Lab_Ent
+    expected_security: WPA2-ENT
+    expected_channels: [1, 6]
+    verify:
+      enterprise:
+        server_cert_sha256: ""                 # filled in by install.sh from lab/certs/out/lab-radius.sha256
+        ca_cert: /etc/twinproof/certs/lab-ca.pem
+        ca_subject: TwinProof Lab CA
+        domain_match: radius.twinproof.lab
+        identity: canary_test_user@twinproof.lab   # dummy lab test account
+        anonymous_identity: anonymous@twinproof.lab
+        password: ""                           # filled in by install.sh from lab-secrets.env (never in git)
+      psk: {passphrase: "", allow_handshake_test: false}
+
+capture:
+  interface: wlx00c0cab6988c                   # AWUS1900 (rtw88_8814au)
+  channels: [1, 6]
+  dwell_ms: 350
+  sensor_id: unoq-alfa
+
+# ESP32 sniffer nodes (team firmware, twinproof-main/esp32/sniffer).  Plugged into a Pi and forwarded over
+# UDP 5005 (lab/pi-agent/esp_forward.py), or plugged into the UNO Q hub; either works, matched by "src".
+sensors:
+  - {id: esp32-a, hw_id: esp1, label: "Sensor A (ESP32-S3, channel 1)", port: auto, position: [0.2, 1.8]}
+  - {id: esp32-b, hw_id: esp2, label: "Sensor B (ESP32, channel 6)", port: auto, position: [2.8, 1.8]}
+sensor_channels: {esp32-a: 1, esp32-b: 6}
+unoq_position: [1.5, 1.0]
+
+canary:
+  interface: wlan0                             # onboard Wi-Fi; management must be on Ethernet
+  enabled: true
+  timeout_s: 25
+  backend: auto                                # auto: UNO Q wlan0, else a free lab Pi; "local" or "pi" to force
+  fallback_agents: ["http://192.168.50.14:8780", "http://192.168.50.13:8780"]
+
+detection:
+  auto_verify: true
+  auto_verify_delay_s: 6
+  resolve_after_s: 30
+  clone_confirm_s: 15
+  rf_p_threshold: 0.001
+
+# LED matrix through the team's App Lab relay (twinproof-main/board/alert_test + board/forwarder)
+mcu: {enabled: true, driver: udp-relay, udp: "127.0.0.1:5006"}
+voice: {enabled: false}                        # no speaker on the board: the laptop's dashboard speaks
+ntfy: {enabled: false}                         # the TwinProof Alarm phone app replaces push notifications
+camera: {enabled: true, device: "http://192.168.50.14:8781/bench.mjpg"}   # webcam on the Pi 4; "auto" = USB webcam on the board
+
+lab:
+  profiles: lab/profiles.yaml
+  agent_token: ""                              # filled in by install.sh from lab-secrets.env
+  timeout_s: 15
