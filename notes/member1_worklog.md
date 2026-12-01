@@ -90,3 +90,49 @@ this file keeps the step-by-step detail. Times are local (IST) unless marked UTC
   link-local address (fe80::cba0:9a0c:5e92:8a09), and SSH over it works with the known host key.
   The board's only IPv4 is still the static 192.168.50.20 on `enx...`. `wlan0` has no IPv4
   address. Declined a sweep of 172.16.63.0/24 (campus network, see guardrails).
+- Reboot check for the alert app passed: board up 34 min, `twinproof-alert` container up 33 min,
+  default app = TwinProof Alert, matrix showed the NORMAL tick by itself. (Board clock still says
+  2026-11-26: no NTP while offline.)
+- Node 1 plugged into the UNO Q hub: red LED on but no USB device at all (`lsusb`, no
+  `/dev/ttyACM0`, no kernel message). Suspect a charge-only cable or hub port. Checked on the
+  laptop instead (pyserial in `.venv`, DTR+RTS on, 10 s read; esptool 5.3.1 from the Arduino15
+  ESP32 package for chip info). Three boards:
+  - ESP32-S3, MAC cc:8d:a2:0c:9e:28, COM8: **node 1**, 39 valid lines in 10 s, esp1, ch 1. OK.
+  - Classic ESP32 behind CP210x, COM6: **node 2**, 14 valid lines after the port open reset it,
+    esp2, ch 6, no brownout on laptop power. OK.
+  - ESP32-S3 (rev v0.2, 16 MB flash, 8 MB PSRAM), MAC cc:8d:a2:0c:65:b4, COM7: **spare**. Silent
+    even after a reset; app at 0x10000 is an Arduino build but `verify-flash` against node 1's
+    image fails. Not running our sniffer. Not flashed.
+- **Three ESP32 nodes** (user's decision): the spare S3 (MAC ...65:b4) is now **node 3, channel
+  11**, `esp3`. Built on the laptop (`-DNODE=3 -DCHANNEL=11`, `build\node3`) and flashed from the
+  laptop with esptool 5.3.1 (write-flash 0x0 merged image, 17 s, hash verified). Output after
+  flashing: 14 valid lines in 12 s, src esp3, ch 11, 2 BSSIDs. No backup of the spare's old
+  program: every large `read-flash` over its native USB failed (`No more data to read`), short
+  commands worked. The first replacement cable was charge-only (no USB device at all).
+- Docs updated for three nodes: `esp32/README.md` (node table with MACs, laptop flashing),
+  `CLAUDE.md` (sniffing split, ESP32 nodes). To do: two S3s both show as `ttyACM*` on the board,
+  so the boot service should use `/dev/serial/by-id/` names; the hub needs room and power for
+  three nodes (node 2 still browns out on hub power).
+
+## 2026-12-01 (afternoon): TwinProof installed on the UNO Q
+
+- Board online over the phone hotspot: `wlan0` on "vivo T1 5G", 10.103.0.2/24, default route via
+  wlan0; `lab-eth` still 192.168.50.20. `curl -I https://deb.debian.org` = HTTP/2 200 (a first
+  run printed nothing; the rerun worked). Host key matched, no prompt.
+- `~/twinproof` on the board = git checkout of GitHub `main` at `aa31b36` (first copied with
+  `git archive`, then `git init` + fetch + checkout in place; generated certs and secrets are
+  git-ignored and stayed). Laptop `main` fast-forwarded to `aa31b36` too.
+- `bash lab/make_lab_bundle.sh`: exit 0, certs + `lab-secrets.env` + `lab/bundle`.
+- `sudo bash deploy/unoq/install.sh` (via `~/tp-board-setup.sh`, log in `~/tp-board-setup.log`):
+  exit 0. 20 packages (starlette, uvicorn, numpy and deps). `twinproof` enabled/active, live mode,
+  port 8080, `/api/health` ok, tcpdump on `wlx00c0cab6988c`. `twinproof-monitor` and
+  `twinproof-udp-forward` enabled/active. App Lab default: TwinProof Alert.
+- ESP32: `esp_log.py` -> `/usr/local/bin`, `twinproof-esp@.service` -> `/etc/systemd/system`.
+  No instance enabled: no ESP32 plugged in (no ttyACM/ttyUSB, nothing in lsusb).
+- Node 3 added by hand to `/etc/twinproof/twinproof.yaml` (esp32-c, esp3, ch 11, [1.5, 2.6]),
+  `twinproof` restarted and healthy.
+- Only line-ending differences between `/opt/twinproof` and the checkout (`pytest.ini`,
+  `requirements.txt`, CRLF from the Windows archive; not used at runtime).
+- Not on GitHub: the cloud session's node 3 / dashboard / buzzer edits, and local commit
+  `86cdf5e` on `alert-relay`. After they are pushed: `git pull` and re-run install.sh on the board.
+- Not run: `lab-network.sh`.

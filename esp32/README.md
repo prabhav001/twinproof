@@ -1,8 +1,9 @@
 # ESP32 sniffer nodes (Member 1, Step 4)
 
-Two ESP32 boards add RSSI from extra spots: **node 1 (ESP32-S3) on channel 1, node 2 (classic
-ESP32) on channel 6**
-(the two lab AP channels). Each listens on its one channel in promiscuous mode. That is
+Three ESP32 boards add RSSI from extra spots: **node 1 (ESP32-S3) on channel 1, node 2 (classic
+ESP32) on channel 6** (the two lab AP channels) **and node 3 (ESP32-S3) on channel 11**, the
+third non-overlapping 2.4 GHz channel, so a twin parked off the lab channels is still heard.
+Each listens on its one channel in promiscuous mode. That is
 receive only; it never transmits. Once a second it prints one JSON line per access point,
 at 115200 baud.
 
@@ -65,14 +66,25 @@ board package `esp32:esp32` 4.0.0 (about 2.3 GB of downloads, all checked agains
 SHA-256). Node 1 is on the ESP32-S3's native USB port, which is why its build needs **USB CDC On
 Boot enabled**; without it nothing appears on `/dev/ttyACM0`. Node 2's CP2102 needs no such option.
 
-| | Node 1 | Node 2 |
-| --- | --- | --- |
-| Chip | ESP32-S3 (rev v0.2), 16 MB flash, 8 MB PSRAM | classic ESP32 (ESP32-D0WD-V3, rev v3.1), 16 MB flash |
-| USB on the board | native USB, `/dev/ttyACM0` | CP2102 USB-serial chip, `/dev/ttyUSB0` |
-| FQBN | `esp32:esp32:esp32s3:USBMode=hwcdc,CDCOnBoot=cdc` | `esp32:esp32:esp32` |
-| Build flags | none (defaults NODE 1, CHANNEL 1) | `--build-property "compiler.cpp.extra_flags=-DNODE=2 -DCHANNEL=6"` |
-| esptool | `--chip esp32s3 -p /dev/ttyACM0` | `--chip esp32 -p /dev/ttyUSB0 -b 460800` |
-| Serial1 to UNO Q D0 (optional) | TX GPIO 17, RX GPIO 18 | TX GPIO 17, RX GPIO 16 |
+| | Node 1 | Node 2 | Node 3 |
+| --- | --- | --- | --- |
+| Chip | ESP32-S3 (rev v0.2), 16 MB flash, 8 MB PSRAM | classic ESP32 (ESP32-D0WD-V3, rev v3.1), 16 MB flash | ESP32-S3 (rev v0.2), 16 MB flash, 8 MB PSRAM |
+| MAC | `cc:8d:a2:0c:9e:28` | (CP210x serial `02D734E9`) | `cc:8d:a2:0c:65:b4` |
+| USB on the board | native USB, `/dev/ttyACM0` | CP2102 USB-serial chip, `/dev/ttyUSB0` | native USB, `/dev/ttyACM*` (number depends on plug order) |
+| FQBN | `esp32:esp32:esp32s3:USBMode=hwcdc,CDCOnBoot=cdc` | `esp32:esp32:esp32` | same as node 1 |
+| Build flags | none (defaults NODE 1, CHANNEL 1) | `--build-property "compiler.cpp.extra_flags=-DNODE=2 -DCHANNEL=6"` | `--build-property "compiler.cpp.extra_flags=-DNODE=3 -DCHANNEL=11"` |
+| esptool | `--chip esp32s3 -p /dev/ttyACM0` | `--chip esp32 -p /dev/ttyUSB0 -b 460800` | `--chip esp32s3` |
+| Serial1 to UNO Q D0 (optional) | TX GPIO 17, RX GPIO 18 | TX GPIO 17, RX GPIO 16 | TX GPIO 17, RX GPIO 18 |
+
+Two ESP32-S3 nodes both appear as `ttyACM*` on the board, and the number follows plug order.
+Tell them apart by USB serial number (the MAC above), for example with stable names from
+`/dev/serial/by-id/`.
+
+**Flashing from the laptop also works** (2026-12-01, node 3): the `esptool` 5.3.1 in
+`%LOCALAPPDATA%\Arduino15\packages\esp32\tools\esptool_py\5.3.1\` needs no `--no-stub`.
+`write-flash 0x0 build\node3\sniffer.ino.merged.bin` took 17 s, hash verified. Large
+`read-flash` transfers over the S3's native USB failed every time (`No more data to read`),
+while short commands worked.
 
 1. Compile on the laptop (node 1 shown; for node 2 use the FQBN and build flags from the table):
 
