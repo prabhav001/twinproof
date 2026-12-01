@@ -38,6 +38,8 @@ at 115200 baud.
 - `tools/esp_log.py`: board-side reader, sends Observations to UDP 5005 and/or a file.
 - `tools/twinproof-esp@.service`: boot service, one copy per node.
 - `tools/udp_count.py`: test listener for UDP 5005.
+- `tools/esp_serial_out.ps1` + `tools/esp_stdin_udp.py`: bridge for a node plugged into the
+  Windows laptop (COM port → ssh → UDP 5005 on the board). See "Node on the laptop" below.
 
 ## Laptop test of the parser (no board needed)
 
@@ -184,6 +186,28 @@ Tested 2026-11-27 in WSL with a fake serial port fed 200 lines of node 1's 10-mi
 boot noise, a status line and a half line: all 200 arrived over UDP in order with `ts`, the 4 bad
 lines were dropped, a missing port was waited for, and after an "unplug" it reopened the port and
 carried on. Not yet tested on the board.
+
+### Node on the laptop (bridge over ssh)
+
+When a node is plugged into the Windows laptop instead of the board or a Pi, pipe its lines to the
+board. `esp_serial_out.ps1` reads the COM port (no pyserial needed). `esp_stdin_udp.py` runs on the
+board, adds `ts` on the board's clock, drops junk lines and sends each Observation to UDP
+127.0.0.1:5005. It works over any ssh link, including IPv6 link-local `twinproof.local`.
+
+```powershell
+[System.IO.Ports.SerialPort]::GetPortNames()          # find the port (close the serial monitor first)
+pwsh -NoProfile -File esp32\tools\esp_serial_out.ps1 -Port COM7 -Dtr | ssh arduino@twinproof.local "python3 -u ~/twinproof/esp32/tools/esp_stdin_udp.py"
+```
+
+Use `-Dtr` for an ESP32-S3 on native USB (nodes 1 and 3). Leave it off for node 2 (CP210x). The
+board prints `sent N to 127.0.0.1:5005 ... src ['esp3']` every 10 s, and the node's sensor turns
+green on the dashboard's Hardware page. It stops when the laptop sleeps, the node is unplugged or
+ssh drops. It is for bench tests; in the demo the nodes sit on a Pi or the board.
+
+Tested 2026-12-01: node 3 on the laptop (COM7), engine on the board in live mode. Sensor C showed
+Working (connected via UDP). If a sensor stays "searching" while the bridge reports lines sent,
+check that the engine listens: `ss -uln | grep 5005` on the board. Once, after a mode switch, it did
+not; switching to simulated and back to live fixed it.
 
 Node 2: the hub has few ports, so node 2 is flashed by unplugging node 1 and plugging node 2 in
 (node 2 then shows up as `/dev/ttyUSB0`). In the final setup both must run at once: either two hub
