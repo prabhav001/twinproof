@@ -177,7 +177,7 @@ On the board, monitor mode is switched on at boot by `twinproof-monitor.service`
 └── TwinProof - Step-by-Step Setup & Implementation Guide.docx   # early draft, partly outdated
 ```
 
-The three-person work plan, step-by-step guides and live progress log are kept in a shared team document. Setting up the app on the real bench (UNO Q, four Pis, ESP32 nodes, webcam, phone) and running every scenario is covered in the **TwinProof hardware runbook** (Claude Docs: https://claude.ai/artifact/1D3utuS1ANf1mS1JALF487). App overview and local run: [`docs/APP.md`](docs/APP.md).
+The three-person work plan, step-by-step guides and live progress log are kept in a shared team document. Setting up the app on the real bench (UNO Q, four Pis, ESP32 nodes, webcam, phone) and running every scenario is covered in the **TwinProof hardware runbook**: [`docs/HARDWARE_RUNBOOK.md`](docs/HARDWARE_RUNBOOK.md) (also in Claude Docs: https://claude.ai/artifact/1D3utuS1ANf1mS1JALF487). App overview and local run: [`docs/APP.md`](docs/APP.md).
 
 ---
 
