@@ -1,0 +1,18 @@
+# One copy per ESP32 node: the instance name is the serial device under /dev.
+#   node 1 (ESP32-S3):      twinproof-esp@ttyACM0.service
+#   node 2 (classic ESP32): twinproof-esp@ttyUSB0.service
+# Each sends its node's Observations to the engine on UDP 127.0.0.1:5005.
+# Stop the node's service before flashing that ESP32 or reading its port by hand:
+# only one program can read a serial port at a time.
+[Unit]
+Description=TwinProof ESP32 node on /dev/%I to UDP 5005
+After=network.target
+
+[Service]
+User=arduino
+ExecStart=/usr/bin/python3 /usr/local/bin/esp_log.py --port /dev/%I --udp 127.0.0.1:5005
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

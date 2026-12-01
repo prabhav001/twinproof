@@ -71,3 +71,22 @@ this file keeps the step-by-step detail. Times are local (IST) unless marked UTC
 - Pushed everything to GitHub on `main-mu3x13`, the team's shared branch, and `alert-relay` as a
   backup. Then, on the user's request, fast-forwarded GitHub's `main` to the same commit, so
   `main` and `main-mu3x13` now match.
+- Lab plan (from the user, not yet confirmed with Member 3): 2 Raspberry Pi 5 as the real APs and
+  1 as the evil twin, instead of the lab routers in the docs. Open points: where FreeRADIUS and
+  DHCP run, an Ethernet switch, and whether the Pi's onboard Wi-Fi can clone a BSSID (D1/D2).
+- **ESP32 lines to UDP 5005.** `esp32/tools/esp_log.py` can now send each Observation to
+  `--udp HOST:PORT` (repeatable) as well as `--out`; it waits for a missing port, reopens after an
+  unplug or reset, warns when a port goes quiet, and logs totals on SIGTERM. `--out` now appends.
+  Added `twinproof-esp@.service` (one per node: `@ttyACM0`, `@ttyUSB0`) and `udp_count.py` (test
+  listener). WSL test with a pty fed 200 lines of the node 1 log + noise + an unplug/replug: 200/200
+  arrived in order with `ts`, 4 bad lines dropped, reconnect worked.
+- Board unreachable at the time (twinproof.local did not resolve, 192.168.50.20 timed out; laptop
+  on campus Wi-Fi only), so the board test and service install wait for it.
+
+## 2026-12-01
+
+- Board located without scanning. Its Ethernet cable is plugged into the network, not the laptop.
+  The laptop is on BITS-WILP Wi-Fi (172.16.63.118). `twinproof.local` resolves only to an IPv6
+  link-local address (fe80::cba0:9a0c:5e92:8a09), and SSH over it works with the known host key.
+  The board's only IPv4 is still the static 192.168.50.20 on `enx...`. `wlan0` has no IPv4
+  address. Declined a sweep of 172.16.63.0/24 (campus network, see guardrails).

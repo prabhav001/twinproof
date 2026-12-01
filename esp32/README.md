@@ -34,6 +34,9 @@ at 115200 baud.
 - `sniffer/sniffer.ino`: the sketch. Set `NODE` and `CHANNEL` at the top for each board.
 - `sniffer/beacon_parse.h`: frame parsing (plain C++, also used by the laptop test).
 - `test/parse_test.cpp`, `test/check_parser.py`: laptop test of the parser against Scapy.
+- `tools/esp_log.py`: board-side reader, sends Observations to UDP 5005 and/or a file.
+- `tools/twinproof-esp@.service`: boot service, one copy per node.
+- `tools/udp_count.py`: test listener for UDP 5005.
 
 ## Laptop test of the parser (no board needed)
 
@@ -123,14 +126,52 @@ Core 4.x note: `mbedtls/sha256.h` no longer exists there, so the sketch hashes w
 - Not done yet: both nodes running together on the UNO Q (node 2 needs its own power), and a run
   in the lab.
 
-## Logging on the board
+## Sending the lines to the engine (UDP 5005)
 
-`tools/esp_log.py` (stdlib only) reads the serial port, adds `ts` on arrival, skips `#` lines and
-anything that is not JSON, and writes one Observation per line:
+`tools/esp_log.py` (stdlib only) reads one node's serial port, adds `ts` on arrival, skips `#`
+lines and anything that is not a JSON object with a `bssid`, and passes each Observation on:
+
+- `--udp 127.0.0.1:5005`: one UDP datagram per Observation (JSON, UTF-8). This is how Member 2's
+  engine gets ESP32 data live. `--udp` can be given more than once, for example to also send to
+  a laptop running the engine during development.
+- `--out FILE`: appends one Observation per line (JSON Lines), as for the sample logs.
+- If the port is missing, unplugged or the ESP32 resets, it waits and reopens it (every 2 s).
+  It warns once if an open port goes quiet for 10 s, prints a status line every 60 s, and
+  prints its totals when stopped.
 
 ```bash
-python3 esp_log.py --port /dev/ttyACM0 --out esp1_ch1.jsonl --duration 600
+python3 esp_log.py --port /dev/ttyACM0 --udp 127.0.0.1:5005                 # live
+python3 esp_log.py --port /dev/ttyACM0 --out esp1_ch1.jsonl --duration 600  # a log file
 ```
+
+**Hardware:** each node plugged into the UNO Q by USB with a data link (node 1 `/dev/ttyACM0`,
+node 2 `/dev/ttyUSB0`). A node on a plain USB charger has no data link to the board, so for
+node 2 use a powered USB hub with its own adapter (power and data), or the GPIO 17 → D0 wire
+(that path needs MCU-side code, not written yet).
+
+**Boot service** (`tools/twinproof-esp@.service`): one copy per node, named after the device.
+Install once (needs sudo), from the laptop:
+
+```powershell
+scp esp32/tools/esp_log.py esp32/tools/udp_count.py esp32/tools/twinproof-esp@.service arduino@<board-ip>:~/
+```
+```powershell
+ssh -t arduino@<board-ip> "sudo install -m 755 ~/esp_log.py /usr/local/bin/ && sudo install -m 644 ~/twinproof-esp@.service /etc/systemd/system/ && sudo systemctl daemon-reload && sudo systemctl enable --now twinproof-esp@ttyACM0.service && systemctl status --no-pager twinproof-esp@ttyACM0.service"
+```
+
+Node 2, once it has proper power: `sudo systemctl enable --now twinproof-esp@ttyUSB0.service`.
+Logs: `journalctl -u 'twinproof-esp@*' -f`.
+
+**Only one program can read a serial port.** Stop the node's service before flashing it or
+reading it by hand (`sudo systemctl stop twinproof-esp@ttyACM0`), and start it again after.
+
+**Test listener** (`tools/udp_count.py`) stands in for the engine and counts what arrives per
+`src`. Run it on the board while the engine is not running: `python3 ~/udp_count.py --seconds 20`.
+
+Tested 2026-11-27 in WSL with a fake serial port fed 200 lines of node 1's 10-minute log plus
+boot noise, a status line and a half line: all 200 arrived over UDP in order with `ts`, the 4 bad
+lines were dropped, a missing port was waited for, and after an "unplug" it reopened the port and
+carried on. Not yet tested on the board.
 
 Node 2: the hub has few ports, so node 2 is flashed by unplugging node 1 and plugging node 2 in
 (node 2 then shows up as `/dev/ttyUSB0`). In the final setup both must run at once: either two hub

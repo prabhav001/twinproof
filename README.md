@@ -116,7 +116,7 @@ flowchart LR
 | Sample captures, 2.4 and 5 GHz (`samples/`) | ✅ Beacon-only, campus traffic, for parser work |
 | Alert relay: UDP 5006 → MCU → LED matrix icons (`board/`) | ✅ Working on the board, forwarder survives reboot |
 | ESP32 sniffer nodes (`esp32/`) | ✅ Firmware matches the ALFA on both nodes. Node 1 runs on the board (10-min log). Node 2 works on laptop power but browns out on the UNO Q hub, so it needs its own 5 V supply |
-| ESP32 lines to the engine (UDP 5005) | 🚧 Logged to file only; live forwarding still to do |
+| ESP32 lines to the engine (UDP 5005) | 🚧 Forwarder and boot service written (`esp32/tools/`), tested with a fake serial port; board test pending |
 | Wiring and pin list (`hardware/`) | 📝 Desk-checked; Serial1 bench test and wiring photo pending |
 | Learn / Watch / Explain software | 🚧 Not started |
 | Lab APs, FreeRADIUS, Pi twins, canary | 🚧 Not started |
