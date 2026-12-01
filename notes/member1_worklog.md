@@ -113,3 +113,26 @@ this file keeps the step-by-step detail. Times are local (IST) unless marked UTC
   `CLAUDE.md` (sniffing split, ESP32 nodes). To do: two S3s both show as `ttyACM*` on the board,
   so the boot service should use `/dev/serial/by-id/` names; the hub needs room and power for
   three nodes (node 2 still browns out on hub power).
+
+## 2026-12-01 (afternoon): TwinProof installed on the UNO Q
+
+- Board online over the phone hotspot: `wlan0` on "vivo T1 5G", 10.103.0.2/24, default route via
+  wlan0; `lab-eth` still 192.168.50.20. `curl -I https://deb.debian.org` = HTTP/2 200 (a first
+  run printed nothing; the rerun worked). Host key matched, no prompt.
+- `~/twinproof` on the board = git checkout of GitHub `main` at `aa31b36` (first copied with
+  `git archive`, then `git init` + fetch + checkout in place; generated certs and secrets are
+  git-ignored and stayed). Laptop `main` fast-forwarded to `aa31b36` too.
+- `bash lab/make_lab_bundle.sh`: exit 0, certs + `lab-secrets.env` + `lab/bundle`.
+- `sudo bash deploy/unoq/install.sh` (via `~/tp-board-setup.sh`, log in `~/tp-board-setup.log`):
+  exit 0. 20 packages (starlette, uvicorn, numpy and deps). `twinproof` enabled/active, live mode,
+  port 8080, `/api/health` ok, tcpdump on `wlx00c0cab6988c`. `twinproof-monitor` and
+  `twinproof-udp-forward` enabled/active. App Lab default: TwinProof Alert.
+- ESP32: `esp_log.py` -> `/usr/local/bin`, `twinproof-esp@.service` -> `/etc/systemd/system`.
+  No instance enabled: no ESP32 plugged in (no ttyACM/ttyUSB, nothing in lsusb).
+- Node 3 added by hand to `/etc/twinproof/twinproof.yaml` (esp32-c, esp3, ch 11, [1.5, 2.6]),
+  `twinproof` restarted and healthy.
+- Only line-ending differences between `/opt/twinproof` and the checkout (`pytest.ini`,
+  `requirements.txt`, CRLF from the Windows archive; not used at runtime).
+- Not on GitHub: the cloud session's node 3 / dashboard / buzzer edits, and local commit
+  `86cdf5e` on `alert-relay`. After they are pushed: `git pull` and re-run install.sh on the board.
+- Not run: `lab-network.sh`.
